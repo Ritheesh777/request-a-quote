@@ -1,6 +1,6 @@
 import { createDb } from "@quote/database";
 import { config } from "dotenv";
-import { createApp } from "./app.js";
+import { createApp } from "./create-app.js";
 
 config({ path: "../.env", quiet: true });
 
