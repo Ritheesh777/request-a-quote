@@ -2,6 +2,8 @@
 
 Post a home service job in the UAE and compare the quotes it receives.
 
+**Live:** https://request-a-quote-sand.vercel.app
+
 - **Frontend:** Next.js 16, TypeScript, Tailwind CSS, Motion
 - **Backend:** Node.js, Express 5, TypeScript, Zod
 - **Database:** PostgreSQL 17 with Prisma 7
