@@ -120,8 +120,6 @@ Successful responses are `{ "data": ... }`. Errors always have one shape:
 - Pages for the list. It currently returns every request, which suits sample data but not thousands of rows.
 - Rate limiting on the two forms.
 
-## Tools and author
+## Author
 
-AI tools were used for the code, tests, design and this README. The photos and the logo come from an image generator, so the people and homes in them are not real.
-
-Author: B. Ritheesh Kumar
+B. Ritheesh Kumar
