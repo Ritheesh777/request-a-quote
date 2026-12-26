@@ -1,0 +1,37 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A customer asking for a service, e.g. "Deep clean a 2-bedroom flat".
+model Request {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(100)
+  category  String   @db.VarChar(40)
+  /// Whole dirhams. No fils, so an integer avoids rounding problems.
+  budgetAed Int      @map("budget_aed")
+  city      String   @db.VarChar(40)
+  createdAt DateTime @default(now()) @map("created_at")
+  quotes    Quote[]
+
+  @@index([category, createdAt])
+  @@map("requests")
+}
+
+/// A price offered by a provider for one request.
+model Quote {
+  id           Int      @id @default(autoincrement())
+  requestId    Int      @map("request_id")
+  providerName String   @map("provider_name") @db.VarChar(100)
+  amountAed    Int      @map("amount_aed")
+  createdAt    DateTime @default(now()) @map("created_at")
+  request      Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("quotes")
+}

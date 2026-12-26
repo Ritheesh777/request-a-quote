@@ -1,0 +1,21 @@
+{
+  "name": "request-a-quote",
+  "version": "1.0.0",
+  "private": true,
+  "author": "B. Ritheesh Kumar",
+  "workspaces": ["database", "backend", "frontend"],
+  "scripts": {
+    "postinstall": "npm run build -w database",
+    "db:docker": "npm run docker -w database",
+    "db:local": "npm run local -w database",
+    "db:local:stop": "npm run local:stop -w database",
+    "db:prepare": "npm run migrate -w database && npm run seed -w database",
+    "dev": "concurrently -k -n backend,frontend -c yellow,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build --workspaces",
+    "test": "npm test -w backend",
+    "check": "npm run typecheck --workspaces && npm run lint -w frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --color-ink: #14163a;
+  --color-muted: #5a5d7c;
+  --color-line: #e2e0ee;
+  --color-field: #f4f2fa;
+  --color-tray: #efecf7;
+  /* The colours of a Gulf sunset, from the evening sky down to the horizon. */
+  --color-plum: #5a2468;
+  --color-rose: #b8326a;
+  --color-coral: #ff6f5b;
+  --color-sun: #ffb950;
+  --color-good: #0a7a55;
+  --color-alert: #c2301c;
+
+  /* Depth: a card lies on the page, boxes stand up from it, and a tray is pressed into it. */
+  --shadow-card: 0 2px 6px rgb(10 11 40 / 0.15), 0 28px 60px -12px rgb(10 11 40 / 0.5);
+  --shadow-raised: 0 1px 2px rgb(20 22 58 / 0.1), 0 7px 16px -6px rgb(20 22 58 / 0.28);
+  --shadow-below: 0 18px 22px -18px rgb(10 11 40 / 0.75);
+  --shadow-glow: 0 14px 26px -8px rgb(255 111 91 / 0.7);
+  --inset-shadow-tray: inset 0 2px 6px rgb(20 22 58 / 0.14), inset 0 0 0 1px rgb(20 22 58 / 0.05);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade: fade 0.6s var(--ease-out-soft) both;
+  --animate-settle: settle 7s var(--ease-out-soft) both;
+  --animate-pop: pop 0.5s var(--ease-out-soft) both;
+
+  /* Only transform and opacity are animated. The graphics chip does both cheaply, so slow devices stay smooth. */
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes settle {
+    from {
+      transform: scale(1.09);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+}
+
+/* The space under the filter bar when it sticks to the top. The list is never shorter, so changing the filter cannot move the page. */
+:root {
+  --list-height: calc(100lvh - 6.75rem);
+  @media (min-width: 64rem) {
+    --list-height: calc(100lvh - 7.75rem);
+  }
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+/* Scale the whole layout up on very large screens. */
+@media (min-width: 2200px) {
+  html {
+    font-size: 20px;
+  }
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-ink);
+  word-spacing: 0.05em;
+}
+
+h1,
+h2,
+h3,
+legend {
+  word-spacing: 0.1em;
+}
+
+/* In the base layer, so a component can choose its own focus colour. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .on-photo :focus-visible {
+    outline-color: var(--color-sun);
+  }
+}
+
+@utility bg-dusk {
+  background-image: linear-gradient(168deg, #14163a, #3d1d5f 26%, #95306c 54%, #ee5c5f 80%, #ffb057);
+}
+
+/* The same sunset for a page with a photo on the left. It runs across, so the photo can melt into it. */
+@utility bg-dusk-wide {
+  background-image: linear-gradient(128deg, #14163a, #3d1d5f 30%, #7a2a69 52%, #b8406a 68%, #ee5c5f 84%, #ffb057);
+}
+
+@utility bg-best {
+  background-image: linear-gradient(115deg, var(--color-plum), var(--color-rose) 62%, #d8485c);
+}
+
+/* Fades the right side out in soft steps, so there is no visible edge. */
+@utility melt-right {
+  mask-image: linear-gradient(to right, #000 68%, rgb(0 0 0 / 0.85) 77%, rgb(0 0 0 / 0.5) 87%, rgb(0 0 0 / 0.15) 95%, transparent);
+}
+
+/* The dark blue of the first screen, fading into the sunset below it. */
+@utility melt-down {
+  background-image: linear-gradient(#14163a, rgb(20 22 58 / 0.78) 25%, rgb(20 22 58 / 0.4) 55%, rgb(20 22 58 / 0.12) 80%, transparent);
+}
+
+@utility bg-sunrise {
+  background-image: linear-gradient(100deg, var(--color-coral), var(--color-sun));
+}
+
+@utility text-sunrise {
+  background-image: linear-gradient(100deg, #ff8d6b, #ffc65f);
+  background-clip: text;
+  color: transparent;
+}
+
+@utility select-arrow {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%235a5d7c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.7rem center;
+  background-repeat: no-repeat;
+  background-size: 1.25rem;
+}
+
+/* Side padding that also clears the notch when a phone is held sideways. */
+@utility px-screen {
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+  @media (min-width: 64rem) {
+    padding-left: max(2.25rem, env(safe-area-inset-left));
+    padding-right: max(2.25rem, env(safe-area-inset-right));
+  }
+}
+
+/* Moving between pages: the new page fades in while the chosen card grows into the photo panel. */
+::view-transition-old(.page) {
+  animation: none; /* The old page stays solid underneath, so the screen never flashes. */
+}
+::view-transition-new(.page) {
+  animation-duration: 0.4s;
+}
+::view-transition-group(.card) {
+  z-index: 1; /* Above the background of the page that is fading in. */
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-out-soft);
+}
+::view-transition-old(.card),
+::view-transition-new(.card) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
